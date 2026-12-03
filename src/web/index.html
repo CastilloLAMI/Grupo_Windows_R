@@ -5,112 +5,195 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EmotiContigo</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Si no hay internet, se usan fuentes del sistema: la página funciona igual */
   :root {
-    --fondo: #EEF3F0; --panel: #FFFFFF; --encabezado: #183B30; --pildora: #2A5546;
-    --texto: #1F2D27; --suave: #52665C; --seccion: #4A6558; --pista: #E3EAE6;
-    --borde: #D5E0DA; --boton: #1E7F5E; --boton-hover: #155C44; --error: #B03A2E;
-    --vista: #E8EFEB; --video: #20302A;
+    --fondo: #FBF6EC; --panel: #FFFFFF; --texto: #1F2D27; --suave: #5C6F63; --seccion: #5C6F63;
+    --pista: #EEF1E9; --borde: #E4E9DF; --hoja: #2E8B57; --hoja-oscura: #1E6B41; --hoja-suave: #E3F3E6;
+    --terracota: #C8633A; --sol: #F5B92E; --sol-borde: #D8971A; --error: #B03A2E; --video: #1E2B26;
+    --titulos: "Baloo 2", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", Inter, system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
-  header { background: var(--encabezado); color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-  header h1 { margin: 0; font-size: 24px; letter-spacing: .5px; }
-  header p { margin: 2px 0 0; font-size: 13px; color: #D0E5DB; }
+  body {
+    margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--texto);
+    background: radial-gradient(ellipse at 8% 100%, #EAF3E2 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 55%, #FDF0D9 0%, transparent 45%), var(--fondo);
+    min-height: 100vh;
+  }
+  .ic { flex: none; display: block; }
+
+  /* ---------- Encabezado ilustrado ---------- */
+  header { position: relative; overflow: hidden; padding: 18px 28px 22px; }
+  .paisaje, #burbujas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .cabecera { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .marca { display: flex; gap: 14px; align-items: center; }
+  .logo { width: 50px; height: 50px; border-radius: 15px; background: #fff; color: var(--hoja); display: grid; place-items: center;
+          box-shadow: 0 3px 0 rgba(31,58,46,.12), 0 8px 18px rgba(31,58,46,.15); }
+  header h1 { margin: 0; font-family: var(--titulos); font-size: 30px; font-weight: 800; line-height: 1; }
+  header h1 .emoti { color: var(--hoja-oscura); }
+  header h1 .contigo { color: var(--terracota); }
+  header p { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: #3E5A4C; }
   .pildoras { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pildora { background: var(--pildora); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
-  nav { display: flex; justify-content: center; gap: 4px; padding: 16px 24px 0; flex-wrap: wrap; }
-  nav button { background: var(--pista); color: var(--texto); }
-  nav button[aria-selected="true"] { background: var(--boton); color: #fff; }
-  main { max-width: 1240px; margin: 0 auto; padding: 16px 24px; }
-  .pestana { display: grid; gap: 16px; }
+  .pildora { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.88); color: #24453A;
+             border: 1px solid rgba(31,58,46,.08); box-shadow: 0 2px 0 rgba(31,58,46,.08);
+             padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+  .pildora[hidden] { display: none; }
+  nav { position: relative; z-index: 2; display: inline-flex; gap: 4px; margin-top: 18px; padding: 5px; flex-wrap: wrap;
+        background: #fff; border-radius: 16px; box-shadow: 0 3px 0 rgba(31,58,46,.08), 0 10px 24px rgba(31,58,46,.12); }
+  nav button { background: transparent; color: #4D6458; box-shadow: none; min-height: 40px; gap: 8px; }
+  nav button:hover:not(:disabled) { background: var(--pista); color: var(--texto); }
+  nav button[aria-selected="true"], nav button[aria-selected="true"]:hover { background: var(--hoja-suave); color: var(--hoja-oscura); }
+
+  /* ---------- Contenido ---------- */
+  main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 20px; }
+  .pestana { display: grid; gap: 18px; }
   .pestana[hidden] { display: none; }
-  .dos { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
-  .mitades { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 860px) { .dos, .mitades { grid-template-columns: 1fr; } }
-  section { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  h2 { margin: 0; font-size: 17px; }
+  .dos { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; }
+  .mitades { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .dos, .mitades { grid-template-columns: 1fr; } header h1 { font-size: 26px; } }
+  section { background: var(--panel); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+            box-shadow: 0 4px 0 rgba(31,58,46,.06), 0 16px 36px rgba(31,58,46,.10); }
+  h2 { margin: 0; font-family: var(--titulos); font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .icobox { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none;
+            background: var(--sol); color: #5A3B00; box-shadow: 0 3px 0 var(--sol-borde); }
   .etiqueta { font-size: 11px; font-weight: 700; letter-spacing: .8px; color: var(--seccion); text-transform: uppercase; }
   .fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
   .fila[hidden], button[hidden] { display: none; }
   .entre { justify-content: space-between; align-items: center; }
-  button, .boton { font: inherit; font-weight: 700; font-size: 13px; min-height: 42px; padding: 0 18px; border-radius: 10px; border: none; background: var(--boton); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-  button:hover:not(:disabled), .boton:hover { background: var(--boton-hover); color: #fff; }
-  button:disabled { background: var(--pista); color: #6B7D74; cursor: default; }
-  .secundario { background: var(--pista); color: var(--texto); }
-  label.campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--suave); }
-  input[type=text], select { font: inherit; font-size: 13px; height: 38px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; color: var(--texto); }
+
+  /* ---------- Botones con relieve ---------- */
+  button, .boton { font: inherit; font-weight: 700; font-size: 13px; min-height: 44px; padding: 0 16px; border-radius: 14px; border: none;
+                   background: linear-gradient(180deg, #3AA36A 0%, var(--hoja) 100%); color: #fff; cursor: pointer;
+                   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                   box-shadow: 0 4px 0 var(--hoja-oscura), 0 8px 16px rgba(46,139,87,.25); transition: transform .08s, box-shadow .08s; }
+  button:hover:not(:disabled), .boton:hover { filter: brightness(1.05); }
+  button:active:not(:disabled), .boton:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--hoja-oscura); }
+  button:disabled { background: var(--pista); color: #8A9A90; cursor: default; box-shadow: 0 3px 0 #DCE3D6; }
+  .secundario, .secundario:disabled { background: #fff; color: #2B4A3D; border: 2px solid var(--borde); box-shadow: 0 4px 0 var(--borde); }
+  .secundario:disabled { color: #A3B0A8; }
+  .secundario:active:not(:disabled) { box-shadow: 0 1px 0 var(--borde); }
+  button:focus-visible, .boton:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #9FD8B8; outline-offset: 2px; }
+
+  label.campo { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--suave); }
+  input[type=text], select { font: inherit; font-size: 13px; height: 42px; padding: 0 12px; border: 2px solid var(--borde); border-radius: 12px; background: #fff; color: var(--texto); }
   input[type=text] { width: 210px; }
   select.ancho { min-width: 280px; }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  input[type=file]:focus + .boton { outline: 3px solid #8FC7B1; }
-  .estado-camara { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--pista); color: var(--suave); }
-  .estado-camara.vivo { background: var(--boton); color: #fff; }
-  .lienzo { position: relative; background: var(--video); border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: #A9BDB3; text-align: center; padding: 16px; }
+  input[type=file]:focus + .boton { outline: 3px solid #9FD8B8; }
+
+  /* ---------- Cámara ---------- */
+  .estado-camara { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--pista); color: var(--suave); }
+  .estado-camara.vivo { background: var(--hoja-suave); color: var(--hoja-oscura); }
+  .estado-camara.vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #E54848; animation: latido 1.4s ease-out infinite; }
+  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(229,72,72,.5); } 100% { box-shadow: 0 0 0 8px rgba(229,72,72,0); } }
+  .lienzo { position: relative; background: radial-gradient(ellipse at 50% 40%, #2A3D36 0%, var(--video) 75%); border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: #A9BDB3; text-align: center; padding: 16px; }
   .lienzo video, .lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .lienzo video[hidden], .lienzo[hidden] { display: none; }
   .camaras { display: grid; gap: 10px; }
   .camaras.dos { grid-template-columns: 1fr 1fr; }
   .camaras.dos .lienzo { font-size: 12px; }
-  .nombre-camara { position: absolute; left: 8px; bottom: 8px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
-  .vista { background: var(--vista); border: 2px dashed #A9BDB3; border-radius: 12px; min-height: 240px; display: flex; align-items: center; justify-content: center; color: var(--suave); text-align: center; overflow: hidden; }
+  .nombre-camara { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 8px; }
+  .vista { background: #F6F8F2; border: 2px dashed #C9D6C4; border-radius: 18px; min-height: 240px; display: flex; align-items: center; justify-content: center; color: var(--suave); text-align: center; overflow: hidden; }
   .vista img { max-width: 100%; max-height: 320px; display: block; }
-  .tarjeta { background: var(--vista); border-radius: 12px; padding: 14px 16px; }
-  .tarjeta .valor { font-size: 26px; font-weight: 700; }
-  .tarjeta.color { color: #fff; }
-  .tarjeta.color .etiqueta { color: #fff; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .barras { display: grid; gap: 8px; }
-  .barra { display: grid; grid-template-columns: 90px 1fr 70px; gap: 10px; align-items: center; font-size: 13px; }
-  .barra .pista { height: 10px; background: var(--pista); border-radius: 5px; overflow: hidden; }
-  .barra .relleno { height: 10px; border-radius: 5px; }
-  .barra .num { text-align: right; color: var(--suave); }
+
+  /* ---------- Tarjetas y barras ---------- */
+  .tarjeta { --c: var(--hoja); background: #E6F4EA; border-radius: 18px; padding: 14px 16px; }
+  .tarjeta .valor { font-family: var(--titulos); font-size: 30px; font-weight: 800; line-height: 1.15; color: #1E5A3A; }
+  .tarjeta.color { background: color-mix(in srgb, var(--c) 16%, #fff); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, #fff); }
+  .tarjeta.color .valor, .tarjeta.color .etiqueta, .tarjeta.color > div { color: color-mix(in srgb, var(--c) 70%, #2A2A2A); }
+  #rostros-ahora { font-size: 40px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpis .tarjeta:nth-child(2) { background: #FFF4D6; } .kpis .tarjeta:nth-child(2) .valor { color: #8A5A00; }
+  .kpis .tarjeta:nth-child(3) { background: #E3F1F8; } .kpis .tarjeta:nth-child(3) .valor { color: #1F5E80; }
+  .kpis .tarjeta:nth-child(4) { background: #FBE9E1; } .kpis .tarjeta:nth-child(4) .valor { color: #9A4524; }
+  .barras { display: grid; gap: 9px; }
+  .barra { display: grid; grid-template-columns: 100px 1fr 70px; gap: 10px; align-items: center; font-size: 13px; }
+  .barra > span:first-child { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .barra .punto { width: 8px; height: 8px; border-radius: 3px; flex: none; }
+  .barra .pista { height: 12px; background: var(--pista); border-radius: 6px; overflow: hidden; }
+  .barra .relleno { height: 12px; border-radius: 6px; transition: width .4s ease; }
+  .barra .num { text-align: right; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .barra.mayor > span:first-child, .barra.mayor .num { font-weight: 800; color: var(--texto); }
   .mensaje { font-size: 13px; color: var(--suave); min-height: 18px; margin: 0; }
   .mensaje.error { color: var(--error); font-weight: 600; }
-  ul.lecturas { margin: 0; padding: 0; list-style: none; font-size: 13px; }
-  ul.lecturas li { padding: 6px 0; border-top: 1px solid var(--pista); }
-  .tabla { overflow-x: auto; border: 1px solid var(--borde); border-radius: 10px; }
+  ul.lecturas { margin: 0; padding: 0; list-style: none; font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.lecturas li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: #fff; border: 2px solid var(--pista); }
+  ul.lecturas li .punto { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* ---------- Tabla ---------- */
+  .tabla { overflow-x: auto; border: 2px solid var(--pista); border-radius: 16px; }
   table { width: 100%; border-collapse: collapse; min-width: 700px; font-size: 13px; }
-  th { text-align: left; background: var(--vista); color: var(--seccion); font-size: 12px; padding: 10px 12px; }
-  td { padding: 9px 12px; border-top: 1px solid var(--pista); }
-  tr:nth-child(even) td { background: #F7FAF8; }
+  th { text-align: left; background: #F3F6EE; color: var(--seccion); font-size: 12px; padding: 11px 12px; }
+  td { padding: 10px 12px; border-top: 1px solid var(--pista); }
+  tr:nth-child(even) td { background: #FAFBF7; }
   footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 24px; font-size: 12px; color: var(--suave); }
+
+  @media (prefers-reduced-motion: reduce) {
+    #burbujas { display: none; }
+    .estado-camara.vivo::before { animation: none; }
+    button, .barra .relleno { transition: none; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>EMOTICONTIGO</h1>
-    <p>Apoyo al docente para observar expresiones faciales</p>
+  <svg class="paisaje" viewBox="0 0 1280 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6EE"/><stop offset=".7" stop-color="#E9F2EA"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+      <linearGradient id="cerro1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FBF7A"/><stop offset="1" stop-color="#5FA65E"/></linearGradient>
+      <linearGradient id="cerro2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E9A5A"/><stop offset="1" stop-color="#3C8549"/></linearGradient>
+      <linearGradient id="rio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7EC3E0" stop-opacity="0"/><stop offset=".3" stop-color="#7EC3E0"/><stop offset="1" stop-color="#5FB0D6"/></linearGradient>
+    </defs>
+    <rect width="1280" height="200" fill="url(#cielo)"/>
+    <g fill="#fff">
+      <g opacity=".95"><ellipse cx="760" cy="48" rx="58" ry="20"/><ellipse cx="800" cy="38" rx="40" ry="24"/><ellipse cx="725" cy="54" rx="34" ry="14"/></g>
+      <g opacity=".9"><ellipse cx="1040" cy="34" rx="64" ry="20"/><ellipse cx="1085" cy="26" rx="38" ry="20"/><ellipse cx="1000" cy="40" rx="30" ry="13"/></g>
+      <g opacity=".8"><ellipse cx="900" cy="84" rx="42" ry="12"/><ellipse cx="925" cy="76" rx="26" ry="13"/></g>
+    </g>
+    <path d="M560 200 C640 140 720 116 820 138 C900 154 950 124 1040 112 C1130 100 1200 130 1280 120 L1280 200Z" fill="url(#cerro1)" opacity=".85"/>
+    <path d="M700 200 C780 160 860 152 960 166 C1050 178 1140 148 1280 156 L1280 200Z" fill="url(#cerro2)"/>
+    <path d="M760 194 C860 182 960 188 1060 180 C1150 173 1220 178 1280 174 L1280 184 C1210 188 1150 184 1060 190 C960 198 860 192 760 200Z" fill="url(#rio)" opacity=".9"/>
+  </svg>
+  <canvas id="burbujas" aria-hidden="true"></canvas>
+  <div class="cabecera">
+    <div class="marca">
+      <span class="logo"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><circle cx="9" cy="10" r=".7" fill="currentColor"/><circle cx="15" cy="10" r=".7" fill="currentColor"/></svg></span>
+      <div>
+        <h1 aria-label="EMOTICONTIGO"><span class="emoti">Emoti</span><span class="contigo">Contigo</span></h1>
+        <p>Apoyo al docente para observar expresiones faciales</p>
+      </div>
+    </div>
+    <div class="pildoras">
+      <span class="pildora" id="modo" hidden title="Esta PC solo ve el resumen; la cámara se maneja en la PC del aula">Modo observador</span>
+      <span class="pildora" id="estado-sesion">Sin sesión activa</span>
+      <span class="pildora" id="estado-servidor">Conectando con la API…</span>
+    </div>
   </div>
-  <div class="pildoras">
-    <span class="pildora" id="modo" hidden title="Esta PC solo ve el resumen; la cámara se maneja en la PC del aula">Modo observador</span>
-    <span class="pildora" id="estado-sesion">Sin sesión activa</span>
-    <span class="pildora" id="estado-servidor">Conectando con la API…</span>
-  </div>
+  <nav role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tab-vivo" aria-controls="panel-vivo" aria-selected="true"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2.5"/></svg>Clase en vivo</button>
+    <button type="button" role="tab" id="tab-imagen" aria-controls="panel-imagen" aria-selected="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>Analizar imagen</button>
+    <button type="button" role="tab" id="tab-estadisticas" aria-controls="panel-estadisticas" aria-selected="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Estadísticas</button>
+    <button type="button" role="tab" id="tab-historial" aria-controls="panel-historial" aria-selected="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historial</button>
+  </nav>
 </header>
-
-<nav role="tablist" aria-label="Secciones">
-  <button type="button" role="tab" id="tab-vivo" aria-controls="panel-vivo" aria-selected="true">Clase en vivo</button>
-  <button type="button" role="tab" id="tab-imagen" aria-controls="panel-imagen" aria-selected="false">Analizar imagen</button>
-  <button type="button" role="tab" id="tab-estadisticas" aria-controls="panel-estadisticas" aria-selected="false">Estadísticas</button>
-  <button type="button" role="tab" id="tab-historial" aria-controls="panel-historial" aria-selected="false">Historial</button>
-</nav>
 
 <main>
   <!-- ===================== Clase en vivo ===================== -->
   <div class="pestana" role="tabpanel" id="panel-vivo" aria-labelledby="tab-vivo">
     <section aria-label="Sesión de clase">
       <form class="fila" id="form-sesion">
-        <strong style="align-self: center">Nueva sesión de clase</strong>
+        <h2 style="align-self: center"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></span>Nueva sesión de clase</h2>
         <label class="campo">Curso <input type="text" id="curso" placeholder="ej. Matemática" required></label>
         <label class="campo">Grado y sección <input type="text" id="grado" placeholder="ej. 5.º A" required></label>
         <label class="campo">Docente (opcional) <input type="text" id="docente"></label>
-        <button type="submit">Iniciar sesión</button>
+        <button type="submit"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Iniciar sesión</button>
       </form>
       <div class="fila entre" id="resumen-sesion" hidden>
         <strong id="texto-sesion"></strong>
-        <button type="button" class="secundario" id="cerrar-sesion">Cerrar sesión</button>
+        <button type="button" class="secundario" id="cerrar-sesion"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Cerrar sesión</button>
       </div>
       <p class="mensaje" id="mensaje-sesion" role="status" aria-live="polite"></p>
     </section>
@@ -118,7 +201,7 @@
     <div class="dos">
       <section aria-labelledby="titulo-camara">
         <div class="fila entre">
-          <h2 id="titulo-camara">Cámara del aula</h2>
+          <h2 id="titulo-camara"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7.5 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2.5z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Cámara del aula</h2>
           <span class="estado-camara" id="estado-camara">Detenida</span>
         </div>
         <div class="camaras" id="camaras">
@@ -142,16 +225,16 @@
           </label>
         </div>
         <div class="fila" id="botones-camara">
-          <button type="button" id="iniciar-camara" disabled>Iniciar cámara</button>
-          <button type="button" class="secundario" id="detener-camara" disabled>Detener</button>
-          <button type="button" class="secundario" id="capturar" disabled>Capturar ahora</button>
-          <button type="button" class="secundario" id="detectar-camaras" hidden>Detectar cámaras</button>
+          <button type="button" id="iniciar-camara" disabled><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Iniciar cámara</button>
+          <button type="button" class="secundario" id="detener-camara" disabled><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Detener</button>
+          <button type="button" class="secundario" id="capturar" disabled><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>Capturar ahora</button>
+          <button type="button" class="secundario" id="detectar-camaras" hidden><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Detectar cámaras</button>
         </div>
         <p class="mensaje" id="mensaje-camara" role="status" aria-live="polite"></p>
       </section>
 
       <section aria-labelledby="titulo-grupo">
-        <h2 id="titulo-grupo">Resumen del grupo</h2>
+        <h2 id="titulo-grupo"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>Resumen del grupo</h2>
         <div class="mitades">
           <div class="tarjeta"><div class="etiqueta">Rostros ahora</div><div class="valor" id="rostros-ahora">—</div></div>
           <div class="tarjeta" id="tarjeta-predominante"><div class="etiqueta">Predominante</div><div class="valor" id="predominante">—</div></div>
@@ -168,17 +251,17 @@
   <div class="pestana" role="tabpanel" id="panel-imagen" aria-labelledby="tab-imagen" hidden>
     <div class="mitades">
       <section aria-labelledby="titulo-analizar">
-        <h2 id="titulo-analizar">Imagen</h2>
+        <h2 id="titulo-analizar"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span>Imagen</h2>
         <div class="vista" id="vista">Selecciona una fotografía del rostro<br>(jpg o png, máximo 5 MB)</div>
         <div class="fila">
           <input type="file" id="archivo" accept=".jpg,.jpeg,.png">
-          <label for="archivo" class="boton secundario">Seleccionar imagen</label>
-          <button type="button" id="analizar" disabled>Analizar</button>
+          <label for="archivo" class="boton secundario"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Seleccionar imagen</label>
+          <button type="button" id="analizar" disabled><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Analizar</button>
         </div>
         <p class="mensaje" id="mensaje-analisis" role="status" aria-live="polite"></p>
       </section>
       <section aria-labelledby="titulo-resultado">
-        <h2 id="titulo-resultado">Resultado</h2>
+        <h2 id="titulo-resultado"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>Resultado</h2>
         <div class="tarjeta" id="tarjeta-resultado">
           <div class="etiqueta">Expresión principal</div>
           <div class="valor" id="resultado-emocion">Esperando análisis</div>
@@ -194,7 +277,7 @@
   <div class="pestana" role="tabpanel" id="panel-estadisticas" aria-labelledby="tab-estadisticas" hidden>
     <section aria-labelledby="titulo-estadisticas">
       <div class="fila entre">
-        <h2 id="titulo-estadisticas">Estadísticas</h2>
+        <h2 id="titulo-estadisticas"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Estadísticas</h2>
         <label class="campo">Sesión <select class="ancho filtro-sesion" id="sesion-estadisticas"></select></label>
       </div>
       <div class="kpis">
@@ -212,7 +295,7 @@
   <div class="pestana" role="tabpanel" id="panel-historial" aria-labelledby="tab-historial" hidden>
     <section aria-labelledby="titulo-historial">
       <div class="fila entre">
-        <h2 id="titulo-historial">Historial de análisis</h2>
+        <h2 id="titulo-historial"><span class="icobox"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></span>Historial de análisis</h2>
         <span class="mensaje" id="contador-historial"></span>
       </div>
       <div class="fila entre">
@@ -221,8 +304,8 @@
           <label class="campo">Emoción <select id="emocion-historial"><option value="">Todas</option></select></label>
         </div>
         <div class="fila">
-          <button type="button" class="secundario" id="actualizar">Actualizar</button>
-          <button type="button" id="exportar">Exportar CSV</button>
+          <button type="button" class="secundario" id="actualizar"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>Actualizar</button>
+          <button type="button" id="exportar"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>Exportar CSV</button>
         </div>
       </div>
       <div class="tabla">
@@ -264,7 +347,11 @@
 
   function barra(contenedor, emocion, valor, maximo, texto) {
     const fila = crear("div", undefined, "barra");
-    fila.append(crear("span", nombre(emocion)));
+    const etiqueta = crear("span");
+    const punto = crear("i", undefined, "punto");
+    punto.style.background = COLORES[emocion] || "#2E8B57";
+    etiqueta.append(punto, nombre(emocion));
+    fila.append(etiqueta);
     const pista = crear("div", undefined, "pista");
     const relleno = crear("div", undefined, "relleno");
     relleno.style.width = `${maximo ? (valor / maximo) * 100 : 0}%`;
@@ -279,11 +366,20 @@
     const pares = EMOCIONES.map((e) => [e, distribucion[e] || 0]);
     if (ordenar) pares.sort((a, b) => b[1] - a[1]);
     pares.forEach(([e, v]) => barra(contenedor, e, v, 100, porcentaje(v)));
+    marcarMayor(contenedor, pares);
+  }
+
+  // Resalta la barra con el valor más alto para que se vea de un vistazo
+  function marcarMayor(contenedor, pares) {
+    const maximo = Math.max(...pares.map(([, v]) => v));
+    if (maximo <= 0) return;
+    pares.forEach(([, v], i) => contenedor.children[i].classList.toggle("mayor", v === maximo));
   }
 
   function tarjetaColor(tarjeta, emocion) {
+    // La tarjeta toma un tono suave del color de la emoción (el texto sigue legible)
     tarjeta.classList.toggle("color", Boolean(emocion));
-    tarjeta.style.background = emocion ? COLORES[emocion] : "";
+    tarjeta.style.setProperty("--c", emocion ? COLORES[emocion] : "#2E8B57");
   }
 
   async function pedir(url, opciones) {
@@ -563,7 +659,7 @@
       const escala = Math.min(ancho / cuadro.ancho, alto / cuadro.alto);
       const dx = (ancho - cuadro.ancho * escala) / 2;
       const dy = (alto - cuadro.alto * escala) / 2;
-      ctx.font = "bold 13px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "bold 13px Inter, 'Segoe UI', system-ui, sans-serif";
       ctx.lineWidth = 3;
       ultimoResultado.rostros.filter((r) => (r.camara ?? 0) === numero).forEach((r) => {
         const [x, y, w, h] = r.caja;
@@ -582,6 +678,15 @@
     });
   }
 
+  // Cada lectura se muestra como un chip con el color de la emoción predominante
+  function itemLectura(texto, emocion) {
+    const item = crear("li");
+    const punto = crear("i", undefined, "punto");
+    punto.style.background = COLORES[emocion] || "#A3B0A8";
+    item.append(punto, texto);
+    return item;
+  }
+
   function textoLectura(cuando, predominante, total, detalle) {
     if (!total) return `${cuando} · sin rostros`;
     return `${cuando} · ${nombre(predominante)} · ${total} ${total === 1 ? "rostro" : "rostros"}${detalle || ""}`;
@@ -598,9 +703,9 @@
     mostrarResumen(resultado.total_rostros, resultado.predominante, resultado.distribucion);
     const porCamara = resultado.cuadros?.length > 1
       ? ` (${resultado.cuadros.map((c) => c.total_rostros).join(" + ")})` : "";
-    lecturas.unshift(textoLectura(hora(), resultado.predominante, resultado.total_rostros, porCamara));
+    lecturas.unshift([textoLectura(hora(), resultado.predominante, resultado.total_rostros, porCamara), resultado.predominante]);
     lecturas.splice(ULTIMAS_LECTURAS);
-    $("lecturas").replaceChildren(...lecturas.map((t) => crear("li", t)));
+    $("lecturas").replaceChildren(...lecturas.map(([t, e]) => itemLectura(t, e)));
   }
 
   // ---------- Modo observador y sesión compartida ----------
@@ -619,7 +724,7 @@
     mostrarResumen(ultima ? ultima.total_rostros : null, ultima?.predominante, ultima?.distribucion);
     const horaDe = (fecha) => new Date(fecha).toLocaleTimeString("es-PE");
     $("lecturas").replaceChildren(...(lista.length
-      ? lista.map((l) => crear("li", textoLectura(horaDe(l.fecha), l.predominante, l.total_rostros)))
+      ? lista.map((l) => itemLectura(textoLectura(horaDe(l.fecha), l.predominante, l.total_rostros), l.predominante))
       : [crear("li", "Sin lecturas todavía")]));
   }
 
@@ -701,6 +806,7 @@
     grafico.replaceChildren();
     const maximo = Math.max(1, ...EMOCIONES.map((e) => datos.por_emocion[e]));
     EMOCIONES.forEach((e) => barra(grafico, e, datos.por_emocion[e], maximo, String(datos.por_emocion[e])));
+    marcarMayor(grafico, EMOCIONES.map((e) => [e, datos.por_emocion[e]]));
   }
 
   // ---------- Historial ----------
@@ -763,6 +869,52 @@
   $("actualizar").addEventListener("click", () => recargar(cargarHistorial));
   $("exportar").addEventListener("click", exportarCsv);
 
+  // ---------- Burbujas del encabezado (solo decoración) ----------
+  // Se dibujan en un canvas detrás del texto. Si el sistema pide reducir el movimiento, no se animan.
+  function animarBurbujas() {
+    const lienzo = $("burbujas");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = lienzo.getContext("2d");
+    const CANTIDAD = 30;
+    const DURACION_MS = 9000;
+    const burbujas = Array.from({ length: CANTIDAD }, () => ({
+      x: 0.42 + Math.random() * 0.58,
+      fase: Math.random(),
+      velocidad: 0.7 + Math.random() * 0.8,
+      radio: 4 + Math.pow(Math.random(), 1.8) * 16,
+      vaiven: 4 + Math.random() * 10,
+      tono: Math.random() < 0.5 ? "120,190,215" : "150,210,170",
+    }));
+    function ajustar() {
+      lienzo.width = lienzo.clientWidth * devicePixelRatio;
+      lienzo.height = lienzo.clientHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    function cuadro(tiempo) {
+      const ancho = lienzo.clientWidth, alto = lienzo.clientHeight;
+      ctx.clearRect(0, 0, ancho, alto);
+      burbujas.forEach((b) => {
+        const p = (tiempo / DURACION_MS * b.velocidad + b.fase) % 1;
+        const y = alto + b.radio - (alto + 2 * b.radio + 10) * p;
+        const x = b.x * ancho + Math.sin(p * Math.PI * 2) * b.vaiven;
+        const opacidad = p < 0.12 ? p / 0.12 : p > 0.85 ? (1 - p) / 0.15 : 1;
+        const brillo = ctx.createRadialGradient(x - b.radio * 0.35, y - b.radio * 0.35, b.radio * 0.1, x, y, b.radio);
+        brillo.addColorStop(0, `rgba(255,255,255,${0.55 * opacidad})`);
+        brillo.addColorStop(0.6, `rgba(${b.tono},${0.12 * opacidad})`);
+        brillo.addColorStop(1, `rgba(${b.tono},${0.32 * opacidad})`);
+        ctx.fillStyle = brillo;
+        ctx.beginPath(); ctx.arc(x, y, b.radio, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(255,255,255,${0.75 * opacidad})`; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = `rgba(255,255,255,${0.85 * opacidad})`;
+        ctx.beginPath(); ctx.ellipse(x - b.radio * 0.38, y - b.radio * 0.42, b.radio * 0.22, b.radio * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
+      });
+      requestAnimationFrame(cuadro);
+    }
+    ajustar();
+    window.addEventListener("resize", ajustar);
+    requestAnimationFrame(cuadro);
+  }
+
   // ---------- Inicio ----------
   async function recargar(siguiente) {
     try {
@@ -776,6 +928,7 @@
   }
 
   barrasDistribucion($("barras-grupo"), {}, false);
+  animarBurbujas();
   prepararObservador();
   recargar(listarCamaras).finally(() => setTimeout(vigilar, OBSERVADOR ? 0 : INTERVALO_EN_VIVO_MS));
 </script>
