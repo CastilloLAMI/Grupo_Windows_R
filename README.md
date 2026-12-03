@@ -295,25 +295,40 @@ curl -F "imagen=@rostro.jpg" http://localhost:5000/predecir
 
 ## Notificaciones por Telegram
 
-EmotiContigo puede avisar por Telegram cuando detecta tristeza, miedo o
-enfado con una confianza de 70 % o más. Se envía un solo mensaje por lectura
-(el rostro con mayor confianza). El aviso es solo una observación de apoyo
-para el docente y no incluye imágenes ni datos que identifiquen al estudiante.
+EmotiContigo puede avisar por Telegram cuando detecta tristeza, miedo o enfado con una confianza de 70 % o más. El aviso es solo una observación de apoyo para el docente y no incluye imágenes ni datos que identifiquen al estudiante.
+
+- **Un aviso por lectura:** el del rostro con mayor confianza.
+- **Como máximo un aviso cada 2 minutos.** Con la cámara analizando cada 5 s, si no hubiera esta pausa llegaría un mensaje cada 5 s.
+- **Indica la clase:** *EmotiContigo · 5.º A · Matemática: se detectó tristeza (78%) en 2 rostro(s). Es solo una observación de apoyo para el docente.*
+- **Si falla** (token o chat incorrectos, sin internet), la aplicación sigue funcionando y el motivo queda en la consola o en `docker compose logs`, sin mostrar el token.
+
+### Crear el bot
 
 1. Abre Telegram, busca **@BotFather** y escribe `/newbot`. Guarda el token.
-2. Escríbele un mensaje cualquiera a tu bot nuevo.
-3. Abre en el navegador `https://api.telegram.org/bot<TU_TOKEN>/getUpdates`
-   y copia el número que aparece en `"chat":{"id":`. Ese es tu `chat_id`.
-4. Define las variables antes de ejecutar la app:
+2. Escríbele un mensaje cualquiera a tu bot nuevo (un bot no puede iniciar la conversación).
+3. Abre en el navegador `https://api.telegram.org/bot<TU_TOKEN>/getUpdates` y copia el número que aparece en `"chat":{"id":`. Ese es tu `chat_id`.
 
-   ```powershell
-   $env:EMOTI_TELEGRAM_TOKEN="tu_token"
-   $env:EMOTI_TELEGRAM_CHAT="tu_chat_id"
-   python -m src.interfaz
+### Activarlo en Docker
+
+1. En la carpeta del proyecto, copia `.env.ejemplo` como `.env` y completa los dos datos:
+
    ```
+   EMOTI_TELEGRAM_TOKEN=123456789:ABC...
+   EMOTI_TELEGRAM_CHAT=987654321
+   ```
+2. Levanta el contenedor como siempre: `docker compose up -d`. Compose lee el `.env` y le pasa los datos al contenedor.
 
-Si las variables no están definidas, la app funciona con normalidad y no envía
-avisos. Nunca subas el token ni el `chat_id` al repositorio.
+### Activarlo en la app de escritorio
+
+```powershell
+$env:EMOTI_TELEGRAM_TOKEN="tu_token"
+$env:EMOTI_TELEGRAM_CHAT="tu_chat_id"
+python -m src.interfaz
+```
+
+Para comprobar que el token y el chat están bien: `python -c "from src.notificaciones import enviar_telegram; print(enviar_telegram('Prueba'))"` debe imprimir `True`.
+
+Si las variables no están definidas, la app funciona con normalidad y no envía avisos. **El archivo `.env` está en `.gitignore`: nunca subas el token ni el `chat_id` al repositorio.** Si el token se filtra, se invalida en @BotFather con `/revoke`.
 
 ## Base de datos
 

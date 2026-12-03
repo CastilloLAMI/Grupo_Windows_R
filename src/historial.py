@@ -215,12 +215,15 @@ def _insertar_lectura(conexion, sesion_id, fecha, fuente, rostros, predominante)
     return lectura_id
 
 
-def _avisar(rostros):
+def _avisar(rostros, sesion_id, ruta):
+    """Avisa por Telegram si corresponde, indicando la clase (curso y grado)."""
     try:
         from src.notificaciones import notificar_rostros
     except ImportError:
         from notificaciones import notificar_rostros
-    notificar_rostros(rostros)
+    sesion = obtener_sesion(sesion_id, ruta) if sesion_id is not None else None
+    clase = f"{sesion['grado_seccion']} · {sesion['curso']}" if sesion else ""
+    notificar_rostros(rostros, clase=clase)
 
 
 def guardar_lectura(resultado, fuente, sesion_id=None, ruta=RUTA_POR_DEFECTO):
@@ -236,7 +239,7 @@ def guardar_lectura(resultado, fuente, sesion_id=None, ruta=RUTA_POR_DEFECTO):
         lectura_id = _insertar_lectura(
             conexion, sesion_id, ahora_utc(), fuente, resultado["rostros"], resultado.get("predominante"),
         )
-    _avisar(resultado["rostros"])
+    _avisar(resultado["rostros"], sesion_id, ruta)
     return lectura_id
 
 
@@ -245,7 +248,7 @@ def guardar_analisis(resultado, ruta=RUTA_POR_DEFECTO, sesion_id=None):
     fecha = ahora_utc()
     with conexion_bd(ruta) as conexion:
         _insertar_lectura(conexion, sesion_id, fecha, FUENTE_IMAGEN, [resultado], resultado["emocion"])
-    _avisar([resultado])
+    _avisar([resultado], sesion_id, ruta)
     return fecha
 
 

@@ -8,6 +8,7 @@ __pycache__
 .coverage
 htmlcov
 *.db
+.env
 modelos
 *.zip
 notebooks

@@ -169,9 +169,11 @@ PBI-15, PBI-16 y parte de PBI-14 responden a observaciones del docente (ver [mej
 **Criterios de aceptación**
 1. Se avisa solo si tristeza, miedo o enfado superan el 70 % de confianza.
 2. Se envía un solo aviso por lectura, sin imágenes ni datos que identifiquen al estudiante.
-3. Si Telegram no está configurado o falla, la aplicación sigue funcionando.
+3. Si Telegram no está configurado o falla, la aplicación sigue funcionando y el motivo queda en el registro.
+4. Llega como máximo un aviso cada 2 minutos, e indica la clase (grado y curso).
+5. Funciona también en Docker, con el token y el chat en un archivo `.env` que no se sube al repositorio.
 
-**Rama:** `feature/notificaciones-telegram` · **Wireframe:** [`wireframes/wf-aviso-telegram.svg`](wireframes/wf-aviso-telegram.svg) · **Pruebas:** `test_aceptacion.py` (PBI-13), `test_notificaciones.py`, `test_historial_notificaciones.py`
+**Ramas:** `feature/notificaciones-telegram` (criterios 1 a 3), `feature/telegram-mejoras` (criterios 4 y 5) · **Wireframe:** [`wireframes/wf-aviso-telegram.svg`](wireframes/wf-aviso-telegram.svg) · **Pruebas:** `test_aceptacion.py` (PBI-13), `test_notificaciones.py`, `test_historial_notificaciones.py`
 
 ## PBI-14 · Página web con las 4 pantallas y cámara
 

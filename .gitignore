@@ -6,6 +6,8 @@ venv/
 .venv/
 emoticontigo.db
 *.db
+# Datos privados (token y chat de Telegram): nunca al repositorio
+.env
 # Modelos entrenados (pesan demasiado para GitHub)
 modelos/
 *.zip

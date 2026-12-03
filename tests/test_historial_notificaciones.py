@@ -38,3 +38,13 @@ class TestHistorialNotifica(unittest.TestCase):
         resultado = {"emocion": "miedo", "confianza": 88, "todas": {}}
         historial.guardar_analisis(resultado, self.ruta)
         mock_aviso.assert_called_once()
+
+    @patch("src.notificaciones.notificar_deteccion")
+    def test_el_aviso_indica_la_clase(self, mock_aviso):
+        sesion_id = historial.iniciar_sesion("Matemática", "5.º A", ruta=self.ruta)
+        rostro = {"emocion": "tristeza", "confianza": 90, "todas": {}}
+        historial.guardar_lectura(
+            {"rostros": [rostro], "predominante": "tristeza"},
+            historial.FUENTE_CAMARA, sesion_id, self.ruta,
+        )
+        self.assertEqual(mock_aviso.call_args.kwargs["clase"], "5.º A · Matemática")
