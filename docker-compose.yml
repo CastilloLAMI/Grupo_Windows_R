@@ -16,6 +16,10 @@ services:
       - "5000:5000"
     environment:
       EMOTI_BD: /datos/emoticontigo.db
+      # Avisos por Telegram (opcional): se leen del archivo .env de esta carpeta,
+      # que no se sube a GitHub. Ver .env.ejemplo. Sin él, no se envían avisos.
+      EMOTI_TELEGRAM_TOKEN: ${EMOTI_TELEGRAM_TOKEN:-}
+      EMOTI_TELEGRAM_CHAT: ${EMOTI_TELEGRAM_CHAT:-}
     volumes:
       - emoti-datos:/datos
       # Modelo ajustado por el equipo: si existe ./modelos/modelo_emoticontigo se usa

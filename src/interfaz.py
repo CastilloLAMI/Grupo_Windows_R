@@ -23,6 +23,7 @@ try:
         sesion_activa,
     )
     from src.model import DetectorEmociones
+    from src.notificaciones import configurar_registro
     from src.preprocess import EMOCIONES, EXTENSIONES_VALIDAS
 except ImportError:  # Permite ejecutar `python src/interfaz.py`
     from camara import (
@@ -35,6 +36,7 @@ except ImportError:  # Permite ejecutar `python src/interfaz.py`
         sesion_activa,
     )
     from model import DetectorEmociones
+    from notificaciones import configurar_registro
     from preprocess import EMOCIONES, EXTENSIONES_VALIDAS
 
 MODO_APARIENCIA = "light"
@@ -1266,6 +1268,7 @@ class AplicacionEmociones(ctk.CTk):
 
 
 def main():
+    configurar_registro()
     ctk.set_appearance_mode(MODO_APARIENCIA)
     ctk.set_default_color_theme(TEMA_COLOR)
     AplicacionEmociones().mainloop()

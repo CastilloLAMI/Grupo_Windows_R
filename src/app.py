@@ -18,6 +18,7 @@ from src.historial import (
     obtener_estadisticas, obtener_sesion, sesion_activa,
 )
 from src.model import DetectorEmociones
+from src.notificaciones import configurar_registro
 from src.preprocess import validar_extension
 from src import alcance
 
@@ -96,6 +97,7 @@ def leer_datos_sesion(cuerpo):
 
 
 def crear_app(detector=None, ruta_bd=None, detector_rostros=None):
+    configurar_registro()
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = TAMANO_MAXIMO_BYTES
     app.config["RUTA_BD"] = ruta_bd or os.getenv("EMOTI_BD") or RUTA_POR_DEFECTO
