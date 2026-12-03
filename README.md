@@ -121,7 +121,7 @@ Los mockups de las cuatro pantallas están en [`docs/mockup/`](docs/mockup/).
 | Exactitud | 71.7 % | 73.0 % |
 | F1 macro | 0.700 | 0.718 |
 
-El detalle por emoción y las matrices de confusión están en [`docs/entrenamiento/`](docs/entrenamiento/). El modelo ajustado pesa unos 330 MB y no se sube a GitHub; para usarlo, se define `EMOTI_MODELO` con la carpeta del modelo.
+El detalle por emoción y las matrices de confusión están en [`docs/entrenamiento/`](docs/entrenamiento/). El modelo ajustado pesa unos 330 MB y no se sube a GitHub. **La aplicación lo usa automáticamente** si está en `modelos/modelo_emoticontigo` (con `config.json` y `model.safetensors`); si no está, usa el modelo original de Hugging Face. Así el sistema funciona en cualquier PC, y donde está la carpeta usa la versión mejorada.
 
 ### Limitaciones
 
@@ -173,7 +173,7 @@ docker ps                    # en STATUS debe aparecer (healthy)
 
 **Opciones**
 
-- Modelo ajustado: descomprimir `modelo_emoticontigo.zip` en `modelos/` y descomentar `EMOTI_MODELO` en `docker-compose.yml`. La carpeta se monta en solo lectura.
+- Modelo ajustado: si existe `modelos/modelo_emoticontigo`, Compose lo monta en solo lectura y el contenedor lo usa; si no, usa el modelo original que viene dentro de la imagen.
 - Imagen más liviana: `docker build --build-arg DESCARGAR_MODELO=0 -t emoticontigo .` (el modelo se descarga al primer uso y necesita internet).
 
 ### La cámara desde el contenedor
@@ -254,7 +254,7 @@ La primera vez que se usa el modelo, se descarga de Hugging Face (necesita inter
 | Variable | Para qué | Valor por defecto |
 |---|---|---|
 | `EMOTI_BD` | Ruta del archivo SQLite | `emoticontigo.db` |
-| `EMOTI_MODELO` | Carpeta del modelo ajustado (con `config.json` y `model.safetensors`) | modelo de Hugging Face |
+| `EMOTI_MODELO` | Carpeta de otro modelo (con `config.json` y `model.safetensors`) | `modelos/modelo_emoticontigo` si existe; si no, el modelo de Hugging Face |
 | `EMOTI_PRECARGAR` | `1` carga el modelo al iniciar la API | sin precarga |
 | `EMOTI_TELEGRAM_TOKEN` | Token del bot de Telegram para los avisos | sin avisos |
 | `EMOTI_TELEGRAM_CHAT` | `chat_id` que recibe los avisos | sin avisos |
