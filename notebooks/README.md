@@ -50,6 +50,31 @@ Entrenar en tu PC evita los límites de tiempo de Colab y suele ser más rápido
 
 Si aparece `CUDA out of memory`, baja `LOTE_GPU` a 16 en la celda de configuración. El notebook acumula 4 pasos y el lote efectivo sigue siendo 64.
 
+## Experimentos: comparar configuraciones
+
+`notebooks/experimentos.py` corre varias versiones del ajuste fino, una tras otra, con los mismos datos y la misma semilla, para medir qué aporta cada decisión del entrenamiento:
+
+| Exp. | Qué cambia respecto de E1 | Pregunta que responde |
+|---|---|---|
+| E0 | Sin ajuste (modelo original) | ¿Cuál es la línea base? |
+| E1 | Referencia: pesos por clase + aumentos, 3 épocas, tasa 2e-5 | ¿Se repite en la PC el resultado de Colab? |
+| E2 | Sin pesos por clase | ¿Cuánto ayudan los pesos a las clases con pocas imágenes (asco)? |
+| E3 | Sin aumentos de datos | ¿Cuánto ayudan los aumentos a generalizar? |
+| E4 | Tasa de aprendizaje 5e-5 | ¿Una tasa más alta mejora o hace "olvidar" lo aprendido? |
+| E5 | 5 épocas (opcional) | ¿Entrenar más mejora o sobreajusta? |
+
+Con el entorno `.venv-entrenamiento` activo, en la carpeta del proyecto:
+
+```powershell
+python notebooks/experimentos.py --prueba        # 300 imágenes: comprueba en unos minutos que todo funciona
+python notebooks/experimentos.py                 # E0 a E4; en una RTX 4060, unas 2 horas
+python notebooks/experimentos.py --solo E5       # agrega E5 después
+```
+
+- Si se corta (por ejemplo, porque se apagó la PC), vuelve a ejecutarlo: salta los experimentos que ya terminaron.
+- No guarda los modelos de cada experimento (pesan ~330 MB cada uno), solo sus métricas.
+- Resultados en `notebooks/resultados/experimentos/`: un JSON por experimento (métricas, matriz de confusión, curva de validación por época y minutos), `comparacion.md` con la tabla y `comparacion_f1.png` con el F1 por emoción. Copia `comparacion.md` y `comparacion_f1.png` a `docs/entrenamiento/` y agrega el análisis.
+
 ## Usar el modelo nuevo en la aplicación
 
 Solo si el modelo ajustado sale **mejor** que el actual (sobre todo en F1 macro):
