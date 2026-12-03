@@ -227,12 +227,18 @@ def crear_app(detector=None, ruta_bd=None, detector_rostros=None):
         guardar_resultado_cuadro(resultado, app.config["RUTA_BD"], sesion_id=activa["id"])
         if request.form.get(CAMPO_COMPARTIR) == "1":
             app.config["CUADRO_EN_VIVO"] = {
-                "jpeg": cuadro_para_observador(imagenes[0]),
                 "sesion_id": activa["id"],
                 "momento": time.monotonic(),
-                "ancho": imagenes[0].width,
-                "alto": imagenes[0].height,
-                "rostros": [{**r, "caja": list(r["caja"])} for r in resultado["rostros"] if r.get("camara", 0) == 0],
+                "camaras": [
+                    {
+                        "jpeg": cuadro_para_observador(imagen),
+                        "ancho": imagen.width,
+                        "alto": imagen.height,
+                        "rostros": [{**r, "caja": list(r["caja"])} for r in resultado["rostros"]
+                                    if r.get("camara", 0) == numero],
+                    }
+                    for numero, imagen in enumerate(imagenes)
+                ],
             }
         else:
             app.config["CUADRO_EN_VIVO"] = None
@@ -266,17 +272,19 @@ def crear_app(detector=None, ruta_bd=None, detector_rostros=None):
             app.config["CUADRO_EN_VIVO"] = None
             return jsonify({"sesion": None, "lecturas": [], "video": None})
         cuadro = cuadro_vigente(activa)
-        video = {k: cuadro[k] for k in ("ancho", "alto", "rostros")} if cuadro else None
+        video = [{k: c[k] for k in ("ancho", "alto", "rostros")} for c in cuadro["camaras"]] if cuadro else None
         return jsonify({"sesion": activa, "lecturas": lecturas_recientes(activa["id"], app.config["RUTA_BD"]),
                         "video": video})
 
     @app.get("/en-vivo/cuadro")
-    def en_vivo_cuadro():
-        """Imagen del último cuadro compartido por la PC del aula (204 si no hay)."""
+    @app.get("/en-vivo/cuadro/<int:numero>")
+    def en_vivo_cuadro(numero=0):
+        """Imagen del último cuadro compartido de la cámara `numero` (0 o 1); 204 si no hay."""
         cuadro = cuadro_vigente(sesion_activa(app.config["RUTA_BD"]))
-        if cuadro is None:
+        if cuadro is None or numero >= len(cuadro["camaras"]):
             return "", HTTP_SIN_CONTENIDO
-        return Response(cuadro["jpeg"], mimetype="image/jpeg", headers={"Cache-Control": "no-store"})
+        return Response(cuadro["camaras"][numero]["jpeg"], mimetype="image/jpeg",
+                        headers={"Cache-Control": "no-store"})
 
     @app.get("/historial")
     def historial():

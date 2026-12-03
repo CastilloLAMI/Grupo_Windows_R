@@ -219,6 +219,7 @@
           </div>
           <div class="lienzo" id="lienzo2" hidden>
             <video id="video2" autoplay playsinline muted hidden></video>
+            <img id="video-observador2" alt="Cuadro más reciente de la cámara 2 del aula" hidden>
             <canvas id="recuadros2" aria-hidden="true"></canvas>
             <span class="nombre-camara">Cámara 2</span>
           </div>
@@ -735,22 +736,32 @@
     actualizarBotonesCamara();
   }
 
-  // Si la PC del aula comparte el video, el observador ve el último cuadro con sus recuadros
+  // Si la PC del aula comparte el video, el observador ve el último cuadro de cada cámara con sus recuadros
+  const VISTAS_OBSERVADOR = [
+    { imagen: $("video-observador"), lienzo: $("recuadros1"), marco: $("lienzo1") },
+    { imagen: $("video-observador2"), lienzo: $("recuadros2"), marco: $("lienzo2") },
+  ];
+
   function mostrarVideoObservador(video) {
-    const imagen = $("video-observador");
-    if (!video) {
-      imagen.hidden = true;
-      imagen.removeAttribute("src");
-      $("aviso-camara").hidden = false;
-      trazarRecuadros($("recuadros1"), {}, []);
-      return;
-    }
-    imagen.onload = () => {
-      imagen.hidden = false;
-      $("aviso-camara").hidden = true;
-      trazarRecuadros($("recuadros1"), video, video.rostros);
-    };
-    imagen.src = `/en-vivo/cuadro?t=${Date.now()}`;
+    const lista = video || [];
+    $("aviso-camara").hidden = lista.length > 0;
+    $("camaras").classList.toggle("dos", lista.length > 1);
+    $("nombre-camara1").hidden = lista.length < 2;
+    VISTAS_OBSERVADOR.forEach((vista, numero) => {
+      const cuadro = lista[numero];
+      if (numero > 0) vista.marco.hidden = !cuadro;
+      if (!cuadro) {
+        vista.imagen.hidden = true;
+        vista.imagen.removeAttribute("src");
+        trazarRecuadros(vista.lienzo, {}, []);
+        return;
+      }
+      vista.imagen.onload = () => {
+        vista.imagen.hidden = false;
+        trazarRecuadros(vista.lienzo, cuadro, cuadro.rostros);
+      };
+      vista.imagen.src = `/en-vivo/cuadro/${numero}?t=${Date.now()}`;
+    });
   }
 
   function mostrarEnVivo(lista) {

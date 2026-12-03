@@ -29,13 +29,23 @@ class TestVideoObservador(BaseAceptacion):
         self.iniciar_clase()
         self.compartir()
         video = self.docente.get("/en-vivo").get_json()["video"]
-        self.assertEqual((video["ancho"], video["alto"]), (640, 480))
-        self.assertTrue(video["rostros"])
-        self.assertTrue(all(len(r["caja"]) == 4 for r in video["rostros"]))
+        self.assertEqual(len(video), 1)
+        self.assertEqual((video[0]["ancho"], video[0]["alto"]), (640, 480))
+        self.assertTrue(video[0]["rostros"])
+        self.assertTrue(all(len(r["caja"]) == 4 for r in video[0]["rostros"]))
         respuesta = self.docente.get("/en-vivo/cuadro")
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.mimetype, "image/jpeg")
         self.assertEqual(respuesta.headers["Cache-Control"], "no-store")
+
+    def test_con_dos_camaras_el_observador_ve_las_dos(self):
+        self.iniciar_clase()
+        self.docente.post("/analizar-cuadro", data={
+            "imagen": [foto("camara1.jpg"), foto("camara2.jpg", ancho=800, alto=600)], "compartir": "1"})
+        video = self.docente.get("/en-vivo").get_json()["video"]
+        self.assertEqual([(c["ancho"], c["alto"]) for c in video], [(640, 480), (800, 600)])
+        self.assertEqual(self.docente.get("/en-vivo/cuadro/1").status_code, 200)
+        self.assertEqual(self.docente.get("/en-vivo/cuadro/2").status_code, 204)
 
     def test_dejar_de_compartir_borra_el_cuadro(self):
         self.iniciar_clase()
