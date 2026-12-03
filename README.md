@@ -21,6 +21,7 @@ Proyecto final de Construcción de Software, Universidad Continental. Equipo **W
 - [Notificaciones por Telegram](#notificaciones-por-telegram)
 - [Base de datos](#base-de-datos)
 - [Alcance ético](#alcance-ético)
+- [Proceso ágil (Scrum)](#proceso-ágil-scrum)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Equipo](#equipo)
 
@@ -267,8 +268,9 @@ python -m coverage report                           # cobertura (mínimo 60 %)
 flake8 src tests --max-line-length=120              # estilo
 ```
 
-- Más de 150 pruebas unitarias y de integración; la cámara, los rostros y el modelo se simulan para que corran sin hardware ni internet.
-- GitHub Actions corre lint y pruebas con Python 3.10 y 3.11 en cada push y pull request a `main` y `develop`. También construye la imagen Docker, levanta el contenedor, espera a que esté `healthy`, analiza una imagen y comprueba que los datos sigan ahí después de reiniciarlo.
+- **TDD:** más de 180 pruebas unitarias y de integración; la cámara, los rostros y el modelo se simulan para que corran sin hardware ni internet.
+- **ATDD:** `tests/test_aceptacion.py` convierte los criterios de aceptación del [Product Backlog](docs/scrum/product-backlog.md) en pruebas con la forma *Dado / Cuando / Entonces* (`python -m unittest tests.test_aceptacion -v`).
+- GitHub Actions corre lint y pruebas con Python 3.10 y 3.11 en cada push y pull request a `main` y `dev`. También construye la imagen Docker, levanta el contenedor, espera a que esté `healthy`, analiza una imagen y comprueba que los datos sigan ahí después de reiniciarlo.
 
 ## API
 
@@ -387,6 +389,15 @@ EmotiContigo apoya la observación del docente y no va más allá de eso. El alc
 | El sistema produce un resultado válido | `test_resultado_esperado` |
 | No almacena imágenes de los rostros | `test_ninguna_tabla_guarda_imagenes` (en `tests/test_historial.py`) |
 
+## Proceso ágil (Scrum)
+
+El proyecto se desarrolló en 5 sprints. Las evidencias están en [`docs/scrum/`](docs/scrum/):
+
+- [Product Backlog](docs/scrum/product-backlog.md): cada PBI con su historia de usuario, criterios de aceptación, rama, wireframe y pruebas.
+- [Definición de terminado](docs/scrum/definicion-de-terminado.md) y [sprints](docs/scrum/sprints.md).
+- [Decisiones técnicas](docs/decisiones.md): cada herramienta comparada con sus alternativas.
+- [Mejoras](docs/mejoras.md): observaciones del docente, acciones correctivas y resultados.
+
 ## Estructura del repositorio
 
 ```
@@ -402,12 +413,15 @@ Grupo_Windows_R/
 │   ├── preprocess.py      # validación y etiquetas
 │   ├── constantes.py      # límites y valores fijos
 │   └── web/index.html     # página web con las 4 pestañas (Docker)
-├── tests/                 # pruebas unitarias y de integración
+├── tests/                 # pruebas unitarias, de integración y de aceptación (test_aceptacion.py)
 ├── db/                    # esquema y consultas SQL
 ├── notebooks/             # ajuste fino del modelo (Colab o PC con GPU)
 ├── docs/
 │   ├── mockup/            # diseño de las pantallas
-│   └── entrenamiento/     # métricas y matrices de confusión
+│   ├── entrenamiento/     # métricas y matrices de confusión
+│   ├── scrum/             # backlog, definición de terminado, sprints y wireframes
+│   ├── decisiones.md      # herramientas elegidas y alternativas
+│   └── mejoras.md         # observaciones del docente y acciones
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt         # dependencias completas (app de escritorio y desarrollo)
@@ -427,4 +441,4 @@ Grupo_Windows_R/
 | Junior Jeferson Sottec Velasque | QA / Testing |
 | Ayde Mirian Condori Valencia | QA / Testing |
 
-Trabajamos con GitFlow: cada funcionalidad se desarrolla en su rama `feature/...` y entra a `main` mediante pull request.
+Cada PBI se desarrolla en su rama `feature/...` y entra a `dev` mediante pull request revisado; al cerrar cada sprint, `dev` se fusiona en `main`, la versión estable (ver [flujo de ramas](docs/scrum/README.md#flujo-de-ramas)).
