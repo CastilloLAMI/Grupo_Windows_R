@@ -10,7 +10,7 @@ El notebook `entrenamiento_emociones.ipynb`:
 
 Datos: [`abhilash88/fer2013-enhanced`](https://huggingface.co/datasets/abhilash88/fer2013-enhanced) en Hugging Face (FER2013 con partes de entrenamiento, validación y prueba). No hace falta cuenta de Kaggle.
 
-## Pasos
+## Pasos en Google Colab
 
 1. Abre el notebook en Google Colab con el botón de arriba (o en Colab: *Archivo → Abrir notebook → GitHub* y pega la URL del repositorio).
 2. Activa la GPU: *Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU*.
@@ -19,6 +19,36 @@ Datos: [`abhilash88/fer2013-enhanced`](https://huggingface.co/datasets/abhilash8
 5. Al final se descargan dos archivos:
    - `resultados.zip`: `metricas.json` y las matrices de confusión (`.png`).
    - `modelo_emoticontigo.zip`: el modelo ajustado (~330 MB).
+
+## Pasos en tu PC con GPU NVIDIA (por ejemplo, RTX 4060)
+
+Entrenar en tu PC evita los límites de tiempo de Colab y suele ser más rápido. El mismo notebook detecta que no está en Colab y se ajusta solo:
+
+- **Lote de 32 con 2 pasos acumulados**, en lugar de lotes de 64. Una GPU de 8 GB puede quedarse sin memoria con 64; acumulando 2 pasos el resultado equivale a un lote de 64.
+- **Carga de datos en un solo proceso** (`dataloader_num_workers=0`), porque en Windows varios procesos dentro de Jupyter suelen colgarse.
+- **Guarda el modelo en `modelos/modelo_emoticontigo`**, donde lo busca la aplicación. No hay que descomprimir nada.
+
+**Requisitos:** driver de NVIDIA actualizado (`nvidia-smi` debe mostrar tu tarjeta), Python 3.11 o 3.12, unos 10 GB libres en disco y conexión a internet la primera vez (descarga el dataset y el modelo de Hugging Face).
+
+1. En PowerShell, dentro de la carpeta del proyecto, crea un entorno aparte para el entrenamiento y actívalo:
+
+   ```powershell
+   py -3.11 -m venv .venv-entrenamiento
+   .\.venv-entrenamiento\Scripts\Activate.ps1
+   ```
+2. Instala **PyTorch con CUDA**. El `torch` normal de pip no usa la GPU. Si `nvidia-smi` muestra *CUDA 13.x*, usa el índice `cu130`; si no, copia el comando de [pytorch.org](https://pytorch.org/get-started/locally/) eligiendo *Windows + Pip + CUDA*.
+
+   ```powershell
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+   python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+   ```
+   La segunda línea debe mostrar `True` y el nombre de tu tarjeta.
+3. Instala el resto: `pip install -r requirements-entrenamiento.txt`.
+4. Abre `notebooks/entrenamiento_emociones.ipynb` en VS Code y elige como kernel el Python de `.venv-entrenamiento`.
+5. Haz una corrida de prueba con `MODO_PRUEBA = True` y luego la corrida real con `MODO_PRUEBA = False`. Antes de entrenar, cierra los juegos y Steam para liberar memoria de la GPU.
+6. Al terminar, el modelo queda en `modelos/modelo_emoticontigo` y las métricas en `notebooks/resultados/`. Copia las métricas a `docs/entrenamiento/` solo si el modelo mejoró.
+
+Si aparece `CUDA out of memory`, baja `LOTE_GPU` a 16 en la celda de configuración. El notebook acumula 4 pasos y el lote efectivo sigue siendo 64.
 
 ## Usar el modelo nuevo en la aplicación
 

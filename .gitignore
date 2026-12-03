@@ -9,3 +9,8 @@ emoticontigo.db
 # Modelos entrenados (pesan demasiado para GitHub)
 modelos/
 *.zip
+# Entrenamiento en la PC (notebook): entorno, puntos de control y resultados
+.venv-entrenamiento/
+notebooks/checkpoints/
+notebooks/tmp_evaluacion/
+notebooks/resultados/

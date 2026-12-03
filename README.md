@@ -113,7 +113,7 @@ Los mockups de las cuatro pantallas están en [`docs/mockup/`](docs/mockup/).
 
 - **Dataset:** FER2013, 35 887 imágenes de 48×48 píxeles en escala de grises, 7 clases (0 enfado, 1 asco, 2 miedo, 3 felicidad, 4 tristeza, 5 sorpresa, 6 neutral).
 - **Partición original:** 28 709 de entrenamiento, 3 589 de validación y 3 589 de prueba.
-- **Ajuste:** 3 épocas, tasa de aprendizaje 2e-5, lote 64, pesos por clase para compensar el desbalance y aumentos de datos. Notebook en [`notebooks/entrenamiento_emociones.ipynb`](notebooks/entrenamiento_emociones.ipynb) (Google Colab, GPU T4).
+- **Ajuste:** 3 épocas, tasa de aprendizaje 2e-5, lote 64, pesos por clase para compensar el desbalance y aumentos de datos. Notebook en [`notebooks/entrenamiento_emociones.ipynb`](notebooks/entrenamiento_emociones.ipynb) (Google Colab con GPU T4, o en una PC con GPU NVIDIA; ver [`notebooks/README.md`](notebooks/README.md)).
 
 | Métrica (3 589 imágenes de prueba) | Modelo original | Modelo ajustado |
 |---|---|---|
@@ -404,13 +404,14 @@ Grupo_Windows_R/
 │   └── web/index.html     # página web con las 4 pestañas (Docker)
 ├── tests/                 # pruebas unitarias y de integración
 ├── db/                    # esquema y consultas SQL
-├── notebooks/             # ajuste fino del modelo (Colab)
+├── notebooks/             # ajuste fino del modelo (Colab o PC con GPU)
 ├── docs/
 │   ├── mockup/            # diseño de las pantallas
 │   └── entrenamiento/     # métricas y matrices de confusión
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt         # dependencias completas (app de escritorio y desarrollo)
+├── requirements-entrenamiento.txt # entrenar el modelo en una PC con GPU
 ├── requirements-docker.txt  # dependencias de la imagen Docker
 └── .github/workflows/ci.yml
 ```
