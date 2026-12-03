@@ -37,6 +37,7 @@ ENDPOINTS_PERMITIDOS = (
     "/sesiones",
     "/analizar-cuadro",
     "/en-vivo",
+    "/en-vivo/cuadro",
 )
 
 # ============================================================
@@ -165,7 +166,8 @@ ALCANCE = {
         "No forma parte del proceso ni del rendimiento académico.",
         "No determina si un niño aprendió o no.",
         "No sustituye el criterio del docente.",
-        "No almacena imágenes de los rostros.",
+        "No almacena imágenes de los rostros: el video para el observador es opcional,"
+        " vive solo en memoria y vence a los 30 s.",
         "No emite diagnósticos clínicos ni psicológicos.",
     ],
     "criterios_calidad": {

@@ -292,7 +292,7 @@ class TestSesionesYCamaraWeb(unittest.TestCase):
         self.assertIn("hasta 2", respuesta.get_json()["error"])
 
     def test_en_vivo_sin_sesion(self):
-        self.assertEqual(self.cliente.get("/en-vivo").get_json(), {"sesion": None, "lecturas": []})
+        self.assertEqual(self.cliente.get("/en-vivo").get_json(), {"sesion": None, "lecturas": [], "video": None})
 
     def test_en_vivo_muestra_la_ultima_lectura(self):
         sesion_id = self.abrir().get_json()["id"]
