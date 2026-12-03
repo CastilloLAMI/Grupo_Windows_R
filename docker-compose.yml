@@ -16,10 +16,10 @@ services:
       - "5000:5000"
     environment:
       EMOTI_BD: /datos/emoticontigo.db
-      # Para usar el modelo ajustado, descomprímelo en ./modelos y descomenta:
-      # EMOTI_MODELO: /app/modelos/modelo_emoticontigo
     volumes:
       - emoti-datos:/datos
+      # Modelo ajustado por el equipo: si existe ./modelos/modelo_emoticontigo se usa
+      # ese; si no, el modelo original que viene dentro de la imagen.
       - ./modelos:/app/modelos:ro
     restart: unless-stopped
 

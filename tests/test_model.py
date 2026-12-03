@@ -1,11 +1,12 @@
 import os
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
 from src.model import (
-    MODELO_ID, TAREA, TOP_K, a_porcentaje, DetectorEmociones, etiqueta_a_emocion,
+    MODELO_ID, TAREA, TOP_K, a_porcentaje, DetectorEmociones, elegir_modelo, etiqueta_a_emocion,
 )
 from src.preprocess import EMOCIONES
 
@@ -71,6 +72,7 @@ class TestDetectorEmociones(unittest.TestCase):
         with (
             mock.patch.dict(sys.modules, {"transformers": falso}),
             mock.patch.dict(os.environ, {"EMOTI_MODELO": ""}),
+            mock.patch("src.model.RUTA_MODELO_AJUSTADO", "/no/existe"),
         ):
             detector = DetectorEmociones()
             self.assertEqual(detector.predecir("imagen")["emocion"], "felicidad")
@@ -81,12 +83,11 @@ class TestDetectorEmociones(unittest.TestCase):
     def test_usa_la_ruta_local_del_modelo(self):
         pipeline_falso = mock.Mock(return_value=lambda img: RESPUESTA_FALSA)
         falso = SimpleNamespace(pipeline=pipeline_falso)
-        with mock.patch.dict(sys.modules, {"transformers": falso}):
-            detector = DetectorEmociones(ruta_modelo="models/face-emotion-detection")
+        with tempfile.TemporaryDirectory() as carpeta, mock.patch.dict(sys.modules, {"transformers": falso}):
+            open(os.path.join(carpeta, "config.json"), "w").close()
+            detector = DetectorEmociones(ruta_modelo=carpeta)
             detector.predecir("imagen")
-        pipeline_falso.assert_called_once_with(
-            TAREA, model="models/face-emotion-detection", top_k=TOP_K,
-        )
+        pipeline_falso.assert_called_once_with(TAREA, model=carpeta, top_k=TOP_K)
 
     def test_devuelve_las_siete_emociones(self):
         respuesta = [
@@ -111,6 +112,43 @@ class TestDetectorEmociones(unittest.TestCase):
         detector = DetectorEmociones(clasificador=clasificador)
         self.assertIs(detector.cargar(), clasificador)
         self.assertIs(detector.cargar(), clasificador)
+
+
+class TestElegirModelo(unittest.TestCase):
+    """El sistema usa el modelo ajustado si está; si no, el original de Hugging Face."""
+
+    def setUp(self):
+        self.carpeta = tempfile.TemporaryDirectory()
+        self.ajustado = os.path.join(self.carpeta.name, "modelo_emoticontigo")
+        os.makedirs(self.ajustado)
+        open(os.path.join(self.ajustado, "config.json"), "w").close()
+
+    def tearDown(self):
+        self.carpeta.cleanup()
+
+    def test_usa_el_modelo_ajustado_si_existe(self):
+        with mock.patch("src.model.RUTA_MODELO_AJUSTADO", self.ajustado), \
+                mock.patch.dict(os.environ, {"EMOTI_MODELO": ""}):
+            self.assertEqual(elegir_modelo(), self.ajustado)
+
+    def test_sin_modelo_ajustado_usa_el_original(self):
+        with mock.patch("src.model.RUTA_MODELO_AJUSTADO", os.path.join(self.carpeta.name, "no-existe")), \
+                mock.patch.dict(os.environ, {"EMOTI_MODELO": ""}):
+            self.assertEqual(elegir_modelo(), MODELO_ID)
+
+    def test_la_variable_de_entorno_tiene_prioridad(self):
+        otro = os.path.join(self.carpeta.name, "otro")
+        os.makedirs(otro)
+        open(os.path.join(otro, "config.json"), "w").close()
+        with mock.patch("src.model.RUTA_MODELO_AJUSTADO", self.ajustado), \
+                mock.patch.dict(os.environ, {"EMOTI_MODELO": otro}):
+            self.assertEqual(elegir_modelo(), otro)
+
+    def test_ruta_pedida_que_no_existe_avisa_y_usa_el_original(self):
+        with self.assertLogs("src.model", level="WARNING") as registro, \
+                mock.patch.dict(os.environ, {"EMOTI_MODELO": ""}):
+            self.assertEqual(elegir_modelo("/no/existe"), MODELO_ID)
+        self.assertIn("/no/existe", registro.output[0])
 
 
 if __name__ == "__main__":

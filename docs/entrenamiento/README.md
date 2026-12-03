@@ -32,4 +32,4 @@ Matrices de confusión normalizadas por fila: `matriz_modelo_actual.png` y `matr
 - Confusiones que se mantienen: tristeza con neutral (0.19), asco con enfado (0.16), miedo con tristeza (0.15) y con enfado (0.12). Son expresiones parecidas entre sí y también difíciles para las personas.
 - FER2013 tiene sobre todo rostros de adultos: los resultados con estudiantes pueden ser distintos. Por eso el sistema presenta las emociones como apoyo a la observación del docente y no como una medida del aprendizaje.
 
-El modelo ajustado (~330 MB) no se sube a GitHub. Para usarlo, descomprime `modelo_emoticontigo.zip` en `modelos/` y define `EMOTI_MODELO=modelos/modelo_emoticontigo` (ver `notebooks/README.md`).
+El modelo ajustado (~330 MB) no se sube a GitHub. Para usarlo, descomprime `modelo_emoticontigo.zip` en `modelos/`, de modo que quede `modelos/modelo_emoticontigo/config.json`: la aplicación y el contenedor lo usan automáticamente. Sin esa carpeta se usa el modelo original.
